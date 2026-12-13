@@ -10,17 +10,27 @@
 		100000000000000000000003 /* DeadlineValidatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000002 /* DeadlineValidatorTests.swift */; };
 		100000000000000000000016 /* DeadlineStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000014 /* DeadlineStoreTests.swift */; };
 		100000000000000000000017 /* DeadlineListViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000015 /* DeadlineListViewModelTests.swift */; };
+		100000000000000000000021 /* DeadlineUrgencyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000020 /* DeadlineUrgencyTests.swift */; };
+		100000000000000000000023 /* DeadlineCountdownTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000022 /* DeadlineCountdownTests.swift */; };
+		100000000000000000000025 /* DeadlineFilteringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000024 /* DeadlineFilteringTests.swift */; };
+		100000000000000000000027 /* DeadlineTickerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000026 /* DeadlineTickerTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		100000000000000000000039 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = 846CF4A130CDD533007F02BA /* Project object */; proxyType = 1; remoteGlobalIDString = 846CF4A830CDD533007F02BA; remoteInfo = DeadlineTracker; };
 		100000000000000000000012 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = 846CF4A130CDD533007F02BA /* Project object */; proxyType = 1; remoteGlobalIDString = 846CF4A830CDD533007F02BA; remoteInfo = DeadlineTracker; };
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		100000000000000000000030 /* DeadlineTrackerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DeadlineTrackerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		100000000000000000000001 /* DeadlineTrackerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DeadlineTrackerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		100000000000000000000002 /* DeadlineValidatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeadlineValidatorTests.swift; sourceTree = "<group>"; };
 		100000000000000000000014 /* DeadlineStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeadlineStoreTests.swift; sourceTree = "<group>"; };
 		100000000000000000000015 /* DeadlineListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeadlineListViewModelTests.swift; sourceTree = "<group>"; };
+		100000000000000000000020 /* DeadlineUrgencyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeadlineUrgencyTests.swift; sourceTree = "<group>"; };
+		100000000000000000000022 /* DeadlineCountdownTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeadlineCountdownTests.swift; sourceTree = "<group>"; };
+		100000000000000000000024 /* DeadlineFilteringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeadlineFilteringTests.swift; sourceTree = "<group>"; };
+		100000000000000000000026 /* DeadlineTickerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeadlineTickerTests.swift; sourceTree = "<group>"; };
 		846CF4A930CDD533007F02BA /* DeadlineTracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeadlineTracker.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -30,9 +40,21 @@
 			path = DeadlineTracker;
 			sourceTree = "<group>";
 		};
+		100000000000000000000031 /* DeadlineTrackerUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = DeadlineTrackerUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		100000000000000000000037 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		100000000000000000000008 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -56,6 +78,10 @@
 				100000000000000000000002 /* DeadlineValidatorTests.swift */,
 				100000000000000000000014 /* DeadlineStoreTests.swift */,
 				100000000000000000000015 /* DeadlineListViewModelTests.swift */,
+				100000000000000000000020 /* DeadlineUrgencyTests.swift */,
+				100000000000000000000022 /* DeadlineCountdownTests.swift */,
+				100000000000000000000024 /* DeadlineFilteringTests.swift */,
+				100000000000000000000026 /* DeadlineTickerTests.swift */,
 			);
 			path = DeadlineTrackerTests;
 			sourceTree = "<group>";
@@ -65,6 +91,7 @@
 			children = (
 				846CF4AB30CDD533007F02BA /* DeadlineTracker */,
 				100000000000000000000004 /* DeadlineTrackerTests */,
+				100000000000000000000031 /* DeadlineTrackerUITests */,
 				846CF4AA30CDD533007F02BA /* Products */,
 			);
 			sourceTree = "<group>";
@@ -74,6 +101,7 @@
 			children = (
 				846CF4A930CDD533007F02BA /* DeadlineTracker.app */,
 				100000000000000000000001 /* DeadlineTrackerTests.xctest */,
+				100000000000000000000030 /* DeadlineTrackerUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -81,6 +109,27 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		100000000000000000000032 /* DeadlineTrackerUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 100000000000000000000033 /* Build configuration list for PBXNativeTarget "DeadlineTrackerUITests" */;
+			buildPhases = (
+				100000000000000000000036 /* Sources */,
+				100000000000000000000037 /* Frameworks */,
+				100000000000000000000038 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				10000000000000000000003A /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				100000000000000000000031 /* DeadlineTrackerUITests */,
+			);
+			name = DeadlineTrackerUITests;
+			productName = DeadlineTrackerUITests;
+			productReference = 100000000000000000000030 /* DeadlineTrackerUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		100000000000000000000005 /* DeadlineTrackerTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 100000000000000000000006 /* Build configuration list for PBXNativeTarget "DeadlineTrackerTests" */;
@@ -152,11 +201,19 @@
 			targets = (
 				846CF4A830CDD533007F02BA /* DeadlineTracker */,
 				100000000000000000000005 /* DeadlineTrackerTests */,
+				100000000000000000000032 /* DeadlineTrackerUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		100000000000000000000038 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		100000000000000000000009 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -174,6 +231,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		100000000000000000000036 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		100000000000000000000007 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -181,6 +245,10 @@
 				100000000000000000000003 /* DeadlineValidatorTests.swift in Sources */,
 				100000000000000000000016 /* DeadlineStoreTests.swift in Sources */,
 				100000000000000000000017 /* DeadlineListViewModelTests.swift in Sources */,
+				100000000000000000000021 /* DeadlineUrgencyTests.swift in Sources */,
+				100000000000000000000023 /* DeadlineCountdownTests.swift in Sources */,
+				100000000000000000000025 /* DeadlineFilteringTests.swift in Sources */,
+				100000000000000000000027 /* DeadlineTickerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -194,10 +262,33 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		10000000000000000000003A /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = 846CF4A830CDD533007F02BA /* DeadlineTracker */; targetProxy = 100000000000000000000039 /* PBXContainerItemProxy */; };
 		100000000000000000000013 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = 846CF4A830CDD533007F02BA /* DeadlineTracker */; targetProxy = 100000000000000000000012 /* PBXContainerItemProxy */; };
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		100000000000000000000034 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.deadlinetracker.DeadlineTrackerUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = DeadlineTracker;
+			};
+			name = Debug;
+		};
+		100000000000000000000035 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.deadlinetracker.DeadlineTrackerUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = DeadlineTracker;
+			};
+			name = Release;
+		};
 		100000000000000000000010 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -406,6 +497,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		100000000000000000000033 /* Build configuration list for PBXNativeTarget "DeadlineTrackerUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				100000000000000000000034 /* Debug */,
+				100000000000000000000035 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		100000000000000000000006 /* Build configuration list for PBXNativeTarget "DeadlineTrackerTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

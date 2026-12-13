@@ -14,6 +14,8 @@ struct DeadlineListView: View {
             )
             deadlineContent
         }
+        .onAppear { viewModel.startTicking() }
+        .onDisappear { viewModel.stopTicking() }
     }
 
     @ViewBuilder
@@ -27,25 +29,39 @@ struct DeadlineListView: View {
             .foregroundStyle(AppTheme.secondary)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
+            VStack(spacing: 0) {
+                DeadlineFilterBar(viewModel: viewModel, now: viewModel.now)
+                deadlineCards(visible: viewModel.visibleDeadlines(at: viewModel.now), now: viewModel.now)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func deadlineCards(visible: [Deadline], now: Date) -> some View {
+        if visible.isEmpty {
+            ContentUnavailableView {
+                Label("Nothing here", systemImage: "line.3.horizontal.decrease.circle")
+            } description: {
+                Text("No \(viewModel.statusFilter.title.lowercased()) deadlines right now.")
+            }
+            .foregroundStyle(AppTheme.secondary)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
             List {
-                ForEach(viewModel.deadlines) { deadline in
-                    DeadlineRow(deadline: deadline)
+                ForEach(visible) { deadline in
+                    DeadlineCard(card: DeadlineCardViewModel(deadline: deadline, now: now))
                         .contentShape(Rectangle())
                         .onTapGesture { editingDeadline = deadline }
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                         .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
                 }
-                .onDelete(perform: deleteDeadlines)
+                .onDelete(perform: viewModel.deleteVisibleDeadlines)
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            .padding(.top, 10)
+            .padding(.top, 6)
         }
-    }
-
-    private func deleteDeadlines(at offsets: IndexSet) {
-        offsets.map { viewModel.deadlines[$0] }.forEach(viewModel.delete)
     }
 }
 
@@ -83,35 +99,5 @@ private struct DeadlineHeader: View {
         .padding(.horizontal, 20)
         .padding(.top, 12)
         .padding(.bottom, 2)
-    }
-}
-
-private struct DeadlineRow: View {
-    let deadline: Deadline
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(deadline.title).font(.headline).foregroundStyle(.white)
-            if !deadline.notes.isEmpty {
-                Text(deadline.notes).font(.subheadline).foregroundStyle(AppTheme.secondary).lineLimit(1)
-            }
-            HStack {
-                Label(deadline.dueDate.formatted(date: .abbreviated, time: .shortened), systemImage: "calendar")
-                Spacer()
-                Text(remainingTime).fontWeight(.semibold).foregroundStyle(AppTheme.accent)
-            }
-            .font(.caption)
-            .foregroundStyle(AppTheme.secondary)
-        }
-        .padding(16)
-        .background(AppTheme.surface, in: RoundedRectangle(cornerRadius: 18))
-        .padding(.vertical, 4)
-    }
-
-    private var remainingTime: String {
-        let interval = deadline.dueDate.timeIntervalSinceNow
-        guard interval > 0 else { return "Overdue" }
-        let hours = Int(interval / 3_600)
-        return hours < 24 ? "\(hours)h" : "\(hours / 24)d"
     }
 }
