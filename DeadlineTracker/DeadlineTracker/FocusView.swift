@@ -1,10 +1,16 @@
 import SwiftUI
 
 /// "What's burning" screen (Focus tab): shows only the most critical deadline
-/// and what to do about it right now.
+/// and what to do about it right now. All logic lives in `FocusViewModel`.
 struct FocusView: View {
-    @ObservedObject var viewModel: DeadlineListViewModel
+    // @StateObject: SwiftUI creates the view model once and keeps it while the screen exists.
+    @StateObject private var viewModel: FocusViewModel
     @Binding var selectedDeadline: Deadline?
+
+    init(listViewModel: DeadlineListViewModel, selectedDeadline: Binding<Deadline?>) {
+        _viewModel = StateObject(wrappedValue: FocusViewModel(listViewModel: listViewModel))
+        _selectedDeadline = selectedDeadline
+    }
 
     var body: some View {
         // TimelineView redraws the screen every second, so the countdown stays live
@@ -17,8 +23,9 @@ struct FocusView: View {
                         .foregroundStyle(.white)
                         .accessibilityAddTraits(.isHeader)
 
-                    if let deadline = BurningDeadline.mostCritical(in: viewModel.deadlines) {
-                        focusContent(deadline, now: context.date)
+                    if let deadline = viewModel.burningDeadline,
+                       let advice = viewModel.advice(now: context.date) {
+                        focusContent(deadline, advice: advice, now: context.date)
                         upNextSection(now: context.date)
                     } else {
                         emptyState
@@ -31,8 +38,7 @@ struct FocusView: View {
         .accessibilityIdentifier("focusScreen")
     }
 
-    private func focusContent(_ deadline: Deadline, now: Date) -> some View {
-        let advice = FocusAdvice(deadline: deadline, now: now)
+    private func focusContent(_ deadline: Deadline, advice: FocusAdvice, now: Date) -> some View {
         let urgency = DeadlineUrgency(dueDate: deadline.dueDate, now: now)
 
         return VStack(alignment: .leading, spacing: 16) {
@@ -54,7 +60,7 @@ struct FocusView: View {
 
             if let subtask = advice.nextSubtask {
                 Button {
-                    complete(subtask, in: deadline)
+                    try? viewModel.completeNextSubtask()
                 } label: {
                     Label("Mark \u{201C}\(subtask.title)\u{201D} done", systemImage: "checkmark.circle")
                         .frame(maxWidth: .infinity)
@@ -75,7 +81,7 @@ struct FocusView: View {
     /// Hidden when there are none.
     @ViewBuilder
     private func upNextSection(now: Date) -> some View {
-        let next = BurningDeadline.upNext(in: viewModel.deadlines)
+        let next = viewModel.upNext
         if !next.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Text("UP NEXT")
@@ -119,14 +125,5 @@ struct FocusView: View {
         .foregroundStyle(AppTheme.secondary)
         .padding(.top, 60)
         .accessibilityIdentifier("focusEmptyState")
-    }
-
-    /// Marks one subtask as done through the shared list view model (it also saves).
-    private func complete(_ subtask: Subtask, in deadline: Deadline) {
-        try? viewModel.mutateSubtasks(for: deadline.id) { subtasks in
-            if let index = subtasks.firstIndex(where: { $0.id == subtask.id }) {
-                subtasks[index].isCompleted = true
-            }
-        }
     }
 }

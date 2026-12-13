@@ -133,7 +133,8 @@ Open `DeadlineTracker/DeadlineTracker.xcodeproj`, select an iPhone simulator, pr
 - `BurningDeadline` (Model): picks the most critical deadline. A deadline is *active* if it has no subtasks yet or at least one unfinished subtask. The most critical one is the active deadline with the earliest due date, so overdue deadlines come first. No active deadlines → empty state.
 - `FocusAdvice` (Model): the recommendation for that deadline — a headline by urgency and a "what to do now" message. It reuses `DeadlineUrgency` (stage 2) and `DeadlineWorkload.hoursPerDay` (stage 3).
 - `BurningDeadline.upNext` and `BurningDeadline.burningCount`: the next active deadlines after the burning one, and the number of active deadlines that are overdue or due within 24 hours.
-- `FocusView`: SwiftUI screen on the Focus tab. It reads the shared `DeadlineListViewModel`, so it always shows current data.
+- `FocusViewModel` (ViewModel): everything the Focus screen needs — the burning deadline, up next, the advice and the "mark done" action. `DeadlineListViewModel` stays the single source of truth: `FocusViewModel` keeps a read-only copy of its deadlines through a Combine subscription and writes back only through `mutateSubtasks`.
+- `FocusView` (View): SwiftUI screen on the Focus tab. It only displays `FocusViewModel` and calls its methods; it owns the view model with `@StateObject`.
 - `BottomTabBar` (shared, `AppNavigation`): got an optional `focusBadgeCount`; `ContentView` recalculates it every second.
 
 ### Implemented
@@ -149,7 +150,14 @@ Open `DeadlineTracker/DeadlineTracker.xcodeproj`, select an iPhone simulator, pr
 - **Badge** on the Focus tab with the number of burning deadlines (overdue or due within 24 hours), visible from every tab. VoiceOver reads it as "Focus, 2 burning".
 - Empty state "Nothing is burning" when there are no open deadlines.
 
+### Memory management and concurrency
+
+- `FocusViewModel` subscribes to `listViewModel.$deadlines` with `sink { [weak self] … }` and stores it in `Set<AnyCancellable>`. The weak capture prevents a retain cycle (list → subscription → focus view model), so the view model is freed when the Focus screen goes away; a unit test checks this.
+- Everything is on the main actor (`@MainActor` view models, as in the rest of the project), so UI state is only changed on the main thread.
+- The live countdown uses `TimelineView(.periodic(by: 1))` instead of a second timer, and the list's own Combine timer is not touched.
+
 ### Tests
 
+- `FocusViewModelTests` (7 unit tests): burning deadline and up next from the shared list, empty list, following list changes through Combine (create / delete), "mark done" moves the advice and is persisted, the last subtask moves focus to the next deadline, no-op without subtasks, and deallocation while the list stays alive.
 - `BurningDeadlineTests` (14 unit tests): nearest deadline wins, overdue before upcoming, finished deadlines are skipped, empty state, up-next order and limit, badge count (24-hour boundary, changes over time), advice for overdue / urgent / far-away deadlines, first unfinished subtask, hours text formatting.
 - `FocusUITests` (5 UI tests): the most critical demo deadline with its advice; up-next order and opening a row; the badge value; **Open deadline** opens details; deleting all deadlines from Focus ends in the "Nothing is burning" empty state and removes the badge.

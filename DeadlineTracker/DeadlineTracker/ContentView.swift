@@ -45,7 +45,7 @@ struct ContentView: View {
                 selectedDeadline: $selectedDeadline
             )
         case .focus:
-            FocusView(viewModel: viewModel, selectedDeadline: $selectedDeadline)
+            FocusView(listViewModel: viewModel, selectedDeadline: $selectedDeadline)
         case .calendar, .stats:
             PlaceholderScreen(tab: selectedTab)
         }
