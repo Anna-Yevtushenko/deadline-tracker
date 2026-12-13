@@ -17,7 +17,7 @@
 
 ## Run
 
-Open `DeadlineTracker/DeadlineTracker.xcodeproj` in Xcode, select **iPhone 17** and press `⌘R`.
+Open `DeadlineTracker/DeadlineTracker.xcodeproj` in a compatible version of Xcode, select an **iPhone 17** simulator running iOS 26.4 or later, and press `⌘R`. The shared project retains its original iOS 26.4 deployment target.
 
 ## Tests
 
@@ -58,8 +58,64 @@ Run all tests with `⌘U`.
 - `DeadlineCountdownTests`: day/hour/minute/second split, formatting, rounding, overdue time, per-second ticking and the card view model.
 - `DeadlineFilteringTests`: default sort, reversed sort, each status filter, filter + sort together, counts, a deadline becoming overdue over time and swipe-to-delete in a filtered list.
 - `DeadlineTickerTests`: ticks update the time, stopping ignores further ticks, no double subscription, no retain cycle (the view model is deallocated while ticking) and the real timer fires about every second.
-- `DeadlineCardsUITests` (UI tests): cards are shown, the countdown changes on screen, Urgent and Overdue filters, Latest first sorting and opening the editor from a card.
+- `DeadlineCardsUITests` (UI tests): cards are shown, the countdown changes on screen, Urgent and Overdue filters, Latest first sorting and opening the deadline detail screen and its editor from a card.
 
 ### UI tests
 
 The `DeadlineTrackerUITests` target launches the app with `-ui-testing`, which starts from empty storage with the three demo deadlines. The folder is synchronized: new UI test files dropped into it are picked up automatically.
+
+## Stage 3 - Deadline details, subtasks and workload
+
+**Contributor:** Viktoriia Semenko
+
+### Architecture
+
+- `Subtask` and `Deadline`: checklist data with a stable identifier, title, estimated hours and completion status. Existing deadlines without subtasks remain decodable.
+- `SubtaskValidator`: validates titles and finite, positive hour estimates.
+- `DeadlineWorkload` (Model): calculates completion progress, remaining work and required hours per day independently of the UI.
+- `DeadlineDetailViewModel`: manages subtask CRUD operations and observes the selected deadline and clock from `DeadlineListViewModel`. Changes are saved through the existing `DeadlineStore`.
+- `DeadlineDetailView` and `SubtaskEditor`: SwiftUI detail and editing screens using the existing `AppTheme`.
+- `AnimatedProgressBar`: a UIKit view embedded in SwiftUI using `UIViewRepresentable`, with `CAShapeLayer` and `CABasicAnimation`.
+
+### Implemented
+
+- Tap a deadline card to open its detail screen, with the live countdown, urgency, progress and workload. The existing deadline editor remains accessible from the detail screen.
+- Create, edit, complete, reopen and delete subtasks, with input validation and deletion confirmation.
+- Update progress and workload automatically when subtasks or the deadline change. Progress is based on the number of completed subtasks, not their estimated hours.
+- Calculate remaining work as the sum of estimated hours of unfinished subtasks. Required hours per day divides this total by the remaining time rounded up to whole 24-hour periods. Empty or completed checklists have zero remaining work; overdue deadlines with unfinished work have no daily estimate.
+- Preserve subtasks when editing the parent deadline and across app relaunches using the existing Codable and UserDefaults persistence.
+- Animate progress changes using Core Animation, respect Reduce Motion and expose progress and checklist status through accessibility labels.
+
+### Memory management and concurrency
+
+- `DeadlineDetailViewModel` is `@MainActor`-isolated. The existing list view model remains the shared source of truth rather than maintaining a separate persistent store.
+- Combine subscriptions use `[weak self]` and are owned by the detail view model. SwiftUI manages its lifetime with `@StateObject`.
+- The progress bar updates existing shape layers and does not restart its animation when the countdown ticks without a progress change.
+- Baseline countdown tests and view-model/store deinitialisation were adjusted to resolve failures encountered during development.
+
+### Tests
+
+- `DeadlineWorkloadTests`: 12 tests covering empty and completed checklists, partial progress, fractional hours, remaining days and overdue deadlines.
+- `DeadlineDetailViewModelTests`: 14 tests covering CRUD, validation, persistence, identity preservation, shared state, clock updates and deallocation.
+- Existing model, store and list tests extend coverage to subtask persistence, backward compatibility and preservation during deadline edits.
+- `DeadlineCardsUITests`: detail navigation, empty checklist, return to the list and synchronisation of UI assertions, including sorting.
+- `SubtaskEditorUITests`: 2 UI tests for checklist operations, progress updates, validation and cancellation.
+- `DeadlineIntegrationUITests`: 2 UI tests for persistence after deadline editing and app relaunch, and deletion from the detail screen.
+
+### UI tests and persistence
+
+The standard `-ui-testing` mode starts from clean test storage. Integration tests use a separate suite (`DEADLINE_UI_TEST_SUITE`) and `-ui-testing-preserve-data` on relaunch to check persistence without affecting normal user data.
+
+### Verification
+
+Final local run on 13 December 2026 (iPhone 17 Pro simulator, iOS 26.3.1):
+
+| Metric | Result |
+| --- | ---: |
+| Unit tests passed | 68/68 |
+| UI tests passed | 11/11 |
+| Total tests passed | 79/79 |
+| Failed / skipped | 0 / 0 |
+| Application line coverage | 96.59% (2,239/2,318) |
+
+The final run used a temporary local deployment target of iOS 26.2 to accommodate the installed simulator. The shared project configuration was restored to iOS 26.4 before committing, retaining both new unit-test registrations. Running on iOS 26.4 or later with a compatible toolchain remains a peer-review verification step. These coverage results describe the project at Stage 3, before subsequent team changes.
