@@ -40,6 +40,22 @@ final class DeadlineListViewModelTests: XCTestCase {
         XCTAssertEqual(updated.dueDate.timeIntervalSince1970, date.timeIntervalSince1970, accuracy: 0.01)
     }
 
+    func testUpdatePreservesSubtasksFromCurrentDeadline() throws {
+        let store = DeadlineStore(defaults: defaults)
+        _ = store.load()
+        let subtask = Subtask(title: "Research", estimatedHours: 2, isCompleted: true)
+        let original = Deadline(title: "Original", dueDate: .now.addingTimeInterval(3_600), subtasks: [subtask])
+        store.save([original])
+        let viewModel = DeadlineListViewModel(store: store)
+        var stale = original
+        stale.subtasks = []
+        try viewModel.update(stale, title: "Updated", notes: "New note", dueDate: .now.addingTimeInterval(7_200))
+
+        XCTAssertEqual(viewModel.deadlines.first?.subtasks, [subtask])
+        XCTAssertEqual(store.load().first?.subtasks, [subtask])
+        XCTAssertEqual(viewModel.deadlines.first?.id, original.id)
+    }
+
     func testDeleteRemovesOnlyRequestedDeadline() {
         let viewModel = makeViewModel()
         let deadline = viewModel.deadlines[1]

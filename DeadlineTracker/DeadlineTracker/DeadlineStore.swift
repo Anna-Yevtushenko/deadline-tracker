@@ -9,6 +9,8 @@ final class DeadlineStore {
         self.defaults = defaults
     }
 
+    nonisolated deinit {}
+
     func load() -> [Deadline] {
         guard let data = defaults.data(forKey: storageKey), let saved = try? JSONDecoder().decode([Deadline].self, from: data) else {
             let deadlines = demoDeadlines

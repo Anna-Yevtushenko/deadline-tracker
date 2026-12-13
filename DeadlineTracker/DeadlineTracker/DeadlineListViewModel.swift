@@ -17,6 +17,8 @@ final class DeadlineListViewModel: ObservableObject {
         deadlines = store.load()
     }
 
+    nonisolated deinit {}
+
     nonisolated static var secondTicker: AnyPublisher<Date, Never> {
         Timer.publish(every: 1, on: .main, in: .common).autoconnect().eraseToAnyPublisher()
     }
@@ -65,12 +67,24 @@ final class DeadlineListViewModel: ObservableObject {
     func update(_ deadline: Deadline, title: String, notes: String, dueDate: Date) throws {
         try DeadlineValidator.validate(title: title, dueDate: dueDate)
         guard let index = deadlines.firstIndex(where: { $0.id == deadline.id }) else { return }
-        deadlines[index] = Deadline(id: deadline.id, title: title, notes: notes, dueDate: dueDate, createdAt: deadline.createdAt)
+        let current = deadlines[index]
+        deadlines[index] = Deadline(id: current.id, title: title, notes: notes, dueDate: dueDate,
+                                    createdAt: current.createdAt, subtasks: current.subtasks)
         persist()
     }
 
     func delete(_ deadline: Deadline) {
         deadlines.removeAll { $0.id == deadline.id }
+        persist()
+    }
+
+    func mutateSubtasks(for deadlineID: UUID, _ mutation: (inout [Subtask]) throws -> Void) throws {
+        guard let index = deadlines.firstIndex(where: { $0.id == deadlineID }) else {
+            throw DeadlineDetailError.deadlineNotFound
+        }
+        var subtasks = deadlines[index].subtasks
+        try mutation(&subtasks)
+        deadlines[index].subtasks = subtasks
         persist()
     }
 

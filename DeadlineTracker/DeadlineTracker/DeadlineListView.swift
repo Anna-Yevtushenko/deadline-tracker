@@ -3,7 +3,7 @@ import SwiftUI
 struct DeadlineListView: View {
     @ObservedObject var viewModel: DeadlineListViewModel
     @Binding var isCreatingDeadline: Bool
-    @Binding var editingDeadline: Deadline?
+    @Binding var selectedDeadline: Deadline?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -51,7 +51,7 @@ struct DeadlineListView: View {
                 ForEach(visible) { deadline in
                     DeadlineCard(card: DeadlineCardViewModel(deadline: deadline, now: now))
                         .contentShape(Rectangle())
-                        .onTapGesture { editingDeadline = deadline }
+                        .onTapGesture { selectedDeadline = deadline }
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                         .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))

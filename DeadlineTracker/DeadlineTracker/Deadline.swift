@@ -6,13 +6,29 @@ struct Deadline: Identifiable, Codable, Equatable {
     var notes: String
     var dueDate: Date
     var createdAt: Date
+    var subtasks: [Subtask]
 
-    init(id: UUID = UUID(), title: String, notes: String = "", dueDate: Date, createdAt: Date = .now) {
+    init(id: UUID = UUID(), title: String, notes: String = "", dueDate: Date, createdAt: Date = .now, subtasks: [Subtask] = []) {
         self.id = id
         self.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         self.notes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
         self.dueDate = dueDate
         self.createdAt = createdAt
+        self.subtasks = subtasks
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, title, notes, dueDate, createdAt, subtasks
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        title = try container.decode(String.self, forKey: .title)
+        notes = try container.decode(String.self, forKey: .notes)
+        dueDate = try container.decode(Date.self, forKey: .dueDate)
+        createdAt = try container.decode(Date.self, forKey: .createdAt)
+        subtasks = try container.decodeIfPresent([Subtask].self, forKey: .subtasks) ?? []
     }
 }
 

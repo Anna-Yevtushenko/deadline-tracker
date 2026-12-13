@@ -5,7 +5,9 @@ final class DeadlineCountdownTests: XCTestCase {
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
 
     func testSplitsRemainingTimeIntoComponents() {
-        let countdown = DeadlineCountdown(dueDate: now.addingTimeInterval(2 * 86_400 + 3 * 3_600 + 4 * 60 + 5), now: now)
+        let interval: TimeInterval = 183_845
+        let dueDate = now.addingTimeInterval(interval)
+        let countdown = DeadlineCountdown(dueDate: dueDate, now: now)
         XCTAssertEqual([countdown.days, countdown.hours, countdown.minutes, countdown.seconds], [2, 3, 4, 5])
         XCTAssertFalse(countdown.isOverdue)
         XCTAssertEqual(countdown.text, "2d 03:04:05")
