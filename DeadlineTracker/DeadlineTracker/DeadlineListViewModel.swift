@@ -78,6 +78,16 @@ final class DeadlineListViewModel: ObservableObject {
         persist()
     }
 
+    func mutateSubtasks(for deadlineID: UUID, _ mutation: (inout [Subtask]) throws -> Void) throws {
+        guard let index = deadlines.firstIndex(where: { $0.id == deadlineID }) else {
+            throw DeadlineDetailError.deadlineNotFound
+        }
+        var subtasks = deadlines[index].subtasks
+        try mutation(&subtasks)
+        deadlines[index].subtasks = subtasks
+        persist()
+    }
+
     private func isUrgent(_ deadline: Deadline) -> Bool {
         let interval = deadline.dueDate.timeIntervalSinceNow
         return interval > 0 && interval <= 86_400

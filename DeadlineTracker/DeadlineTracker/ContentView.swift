@@ -5,7 +5,7 @@ struct ContentView: View {
     @StateObject private var viewModel: DeadlineListViewModel
     @State private var selectedTab: AppTab = .deadlines
     @State private var isCreatingDeadline = false
-    @State private var editingDeadline: Deadline?
+    @State private var selectedDeadline: Deadline?
 
     init(viewModel: DeadlineListViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -24,8 +24,8 @@ struct ContentView: View {
         .sheet(isPresented: $isCreatingDeadline) {
             DeadlineEditor(viewModel: viewModel)
         }
-        .sheet(item: $editingDeadline) { deadline in
-            DeadlineEditor(viewModel: viewModel, deadline: deadline)
+        .sheet(item: $selectedDeadline) { deadline in
+            DeadlineDetailView(deadlineID: deadline.id, listViewModel: viewModel)
         }
     }
 
@@ -36,7 +36,7 @@ struct ContentView: View {
             DeadlineListView(
                 viewModel: viewModel,
                 isCreatingDeadline: $isCreatingDeadline,
-                editingDeadline: $editingDeadline
+                selectedDeadline: $selectedDeadline
             )
         case .focus, .calendar, .stats:
             PlaceholderScreen(tab: selectedTab)
