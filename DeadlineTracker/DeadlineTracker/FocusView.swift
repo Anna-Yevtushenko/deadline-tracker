@@ -19,6 +19,7 @@ struct FocusView: View {
 
                     if let deadline = BurningDeadline.mostCritical(in: viewModel.deadlines) {
                         focusContent(deadline, now: context.date)
+                        upNextSection(now: context.date)
                     } else {
                         emptyState
                     }
@@ -68,6 +69,45 @@ struct FocusView: View {
                 .frame(maxWidth: .infinity)
                 .accessibilityIdentifier("focusOpenDeadline")
         }
+    }
+
+    /// "Up next": the next few active deadlines after the burning one.
+    /// Hidden when there are none.
+    @ViewBuilder
+    private func upNextSection(now: Date) -> some View {
+        let next = BurningDeadline.upNext(in: viewModel.deadlines)
+        if !next.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("UP NEXT")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(AppTheme.secondary)
+                ForEach(next) { deadline in
+                    upNextRow(deadline, now: now)
+                }
+            }
+        }
+    }
+
+    /// One compact row: title on the left, time left on the right in the urgency color.
+    /// Tapping it opens the deadline.
+    private func upNextRow(_ deadline: Deadline, now: Date) -> some View {
+        let card = DeadlineCardViewModel(deadline: deadline, now: now)
+        return Button {
+            selectedDeadline = deadline
+        } label: {
+            HStack {
+                Text(card.title)
+                    .foregroundStyle(.white)
+                Spacer()
+                Text(card.countdown.text)
+                    .monospacedDigit()
+                    .foregroundStyle(card.urgency.color)
+            }
+            .padding(14)
+            .background(AppTheme.surface, in: RoundedRectangle(cornerRadius: 14))
+        }
+        .accessibilityLabel("\(card.title), \(card.urgency.title)")
+        .accessibilityIdentifier("focusUpNextRow")
     }
 
     private var emptyState: some View {

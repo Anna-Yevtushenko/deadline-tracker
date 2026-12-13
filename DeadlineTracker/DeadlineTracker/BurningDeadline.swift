@@ -9,13 +9,32 @@ enum BurningDeadline {
         deadline.subtasks.isEmpty || deadline.subtasks.contains { !$0.isCompleted }
     }
 
-    /// The most critical deadline: the active one with the earliest due date.
+    /// Active deadlines, earliest due date first.
     /// Overdue deadlines have the earliest dates, so they come first.
-    /// Returns `nil` when nothing is active (empty state).
-    static func mostCritical(in deadlines: [Deadline]) -> Deadline? {
+    static func activeByDate(_ deadlines: [Deadline]) -> [Deadline] {
         deadlines
             .filter(isActive)
-            .min { $0.dueDate < $1.dueDate }
+            .sorted { $0.dueDate < $1.dueDate }
+    }
+
+    /// The most critical deadline: the first active one.
+    /// Returns `nil` when nothing is active (empty state).
+    static func mostCritical(in deadlines: [Deadline]) -> Deadline? {
+        activeByDate(deadlines).first
+    }
+
+    /// "Up next": the active deadlines that come after the most critical one.
+    static func upNext(in deadlines: [Deadline], limit: Int = 3) -> [Deadline] {
+        Array(activeByDate(deadlines).dropFirst().prefix(limit))
+    }
+
+    /// Number for the badge on the Focus tab: active deadlines that are
+    /// overdue or due within 24 hours.
+    static func burningCount(in deadlines: [Deadline], now: Date) -> Int {
+        deadlines
+            .filter(isActive)
+            .filter { DeadlineUrgency(dueDate: $0.dueDate, now: now) <= .critical }
+            .count
     }
 }
 

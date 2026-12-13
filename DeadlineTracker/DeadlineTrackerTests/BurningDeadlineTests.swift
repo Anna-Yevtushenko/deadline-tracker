@@ -41,6 +41,47 @@ final class BurningDeadlineTests: XCTestCase {
         XCTAssertTrue(BurningDeadline.isActive(deadline("New", in: day)))
     }
 
+    // MARK: - Up next
+
+    func testUpNextSkipsTheBurningDeadlineAndKeepsDateOrder() {
+        let deadlines = [
+            deadline("Fourth", in: 9 * day),
+            deadline("First", in: hour),
+            deadline("Third", in: 5 * day),
+            deadline("Second", in: 2 * day)
+        ]
+        XCTAssertEqual(BurningDeadline.upNext(in: deadlines).map(\.title), ["Second", "Third", "Fourth"])
+    }
+
+    func testUpNextIsLimitedAndSkipsFinishedDeadlines() {
+        let done = deadline("Done", in: 2 * hour, subtasks: [Subtask(title: "A", estimatedHours: 1, isCompleted: true)])
+        let deadlines = [done] + (1...6).map { deadline("D\($0)", in: Double($0) * day) }
+        XCTAssertEqual(BurningDeadline.upNext(in: deadlines).map(\.title), ["D2", "D3", "D4"])
+        XCTAssertEqual(BurningDeadline.upNext(in: deadlines, limit: 1).map(\.title), ["D2"])
+        XCTAssertTrue(BurningDeadline.upNext(in: [deadline("Only", in: day)]).isEmpty)
+    }
+
+    // MARK: - Badge count
+
+    func testBurningCountIncludesOverdueAndNext24Hours() {
+        let deadlines = [
+            deadline("Overdue", in: -hour),
+            deadline("Tonight", in: 5 * hour),
+            deadline("Exactly 24h", in: day),
+            deadline("Later", in: 2 * day),
+            deadline("Done", in: hour, subtasks: [Subtask(title: "A", estimatedHours: 1, isCompleted: true)])
+        ]
+        XCTAssertEqual(BurningDeadline.burningCount(in: deadlines, now: now), 3)
+        XCTAssertEqual(BurningDeadline.burningCount(in: [], now: now), 0)
+    }
+
+    func testBurningCountChangesWithTime() {
+        let deadlines = [deadline("Exam", in: 2 * day)]
+        XCTAssertEqual(BurningDeadline.burningCount(in: deadlines, now: now), 0)
+        // A day and a bit later the exam is inside the 24-hour window.
+        XCTAssertEqual(BurningDeadline.burningCount(in: deadlines, now: now.addingTimeInterval(day + hour)), 1)
+    }
+
     // MARK: - What to do now
 
     func testAdviceStartsWithFirstUnfinishedSubtask() {

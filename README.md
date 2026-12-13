@@ -132,7 +132,9 @@ Open `DeadlineTracker/DeadlineTracker.xcodeproj`, select an iPhone simulator, pr
 
 - `BurningDeadline` (Model): picks the most critical deadline. A deadline is *active* if it has no subtasks yet or at least one unfinished subtask. The most critical one is the active deadline with the earliest due date, so overdue deadlines come first. No active deadlines → empty state.
 - `FocusAdvice` (Model): the recommendation for that deadline — a headline by urgency and a "what to do now" message. It reuses `DeadlineUrgency` (stage 2) and `DeadlineWorkload.hoursPerDay` (stage 3).
+- `BurningDeadline.upNext` and `BurningDeadline.burningCount`: the next active deadlines after the burning one, and the number of active deadlines that are overdue or due within 24 hours.
 - `FocusView`: SwiftUI screen on the Focus tab. It reads the shared `DeadlineListViewModel`, so it always shows current data.
+- `BottomTabBar` (shared, `AppNavigation`): got an optional `focusBadgeCount`; `ContentView` recalculates it every second.
 
 ### Implemented
 
@@ -143,9 +145,11 @@ Open `DeadlineTracker/DeadlineTracker.xcodeproj`, select an iPhone simulator, pr
   - no subtasks → suggest splitting the deadline into subtasks.
 - **Mark "…" done** completes the recommended subtask (saved through `mutateSubtasks`), and the advice moves on to the next subtask or to the next deadline.
 - **Open deadline** opens the stage 3 detail screen.
+- **Up next**: up to 3 next active deadlines under the main card, with a live countdown in the urgency color; tapping a row opens it.
+- **Badge** on the Focus tab with the number of burning deadlines (overdue or due within 24 hours), visible from every tab. VoiceOver reads it as "Focus, 2 burning".
 - Empty state "Nothing is burning" when there are no open deadlines.
 
 ### Tests
 
-- `BurningDeadlineTests` (10 unit tests): nearest deadline wins, overdue before upcoming, finished deadlines are skipped, empty state, advice for overdue / urgent / far-away deadlines, first unfinished subtask, hours text formatting.
-- `FocusUITests` (2 UI tests): the Focus tab shows "Final Project" from the demo data with the right advice; **Open deadline** opens its details.
+- `BurningDeadlineTests` (14 unit tests): nearest deadline wins, overdue before upcoming, finished deadlines are skipped, empty state, up-next order and limit, badge count (24-hour boundary, changes over time), advice for overdue / urgent / far-away deadlines, first unfinished subtask, hours text formatting.
+- `FocusUITests` (5 UI tests): the most critical demo deadline with its advice; up-next order and opening a row; the badge value; **Open deadline** opens details; deleting all deadlines from Focus ends in the "Nothing is burning" empty state and removes the badge.
