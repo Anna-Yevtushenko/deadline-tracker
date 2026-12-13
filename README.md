@@ -119,3 +119,33 @@ Final local run on 13 December 2026 (iPhone 17 Pro simulator, iOS 26.3.1):
 | Application line coverage | 96.59% (2,239/2,318) |
 
 The final run used a temporary local deployment target of iOS 26.2 to accommodate the installed simulator. The shared project configuration was restored to iOS 26.4 before committing, retaining both new unit-test registrations. Running on iOS 26.4 or later with a compatible toolchain remains a peer-review verification step. These coverage results describe the project at Stage 3, before subsequent team changes.
+
+## Stage 4 — What's burning (Focus tab)
+
+**Contributor:** Yelyzaveta Zahorulko
+
+### How to run
+
+Open `DeadlineTracker/DeadlineTracker.xcodeproj`, select an iPhone simulator, press `⌘R` and open the **Focus** tab. Tests: `⌘U` (`BurningDeadlineTests`, `FocusUITests`).
+
+### Architecture
+
+- `BurningDeadline` (Model): picks the most critical deadline. A deadline is *active* if it has no subtasks yet or at least one unfinished subtask. The most critical one is the active deadline with the earliest due date, so overdue deadlines come first. No active deadlines → empty state.
+- `FocusAdvice` (Model): the recommendation for that deadline — a headline by urgency and a "what to do now" message. It reuses `DeadlineUrgency` (stage 2) and `DeadlineWorkload.hoursPerDay` (stage 3).
+- `FocusView`: SwiftUI screen on the Focus tab. It reads the shared `DeadlineListViewModel`, so it always shows current data.
+
+### Implemented
+
+- The Focus tab shows only the most critical deadline as a live card (`TimelineView` redraws it every second; the list's own timer is not touched).
+- Recommendation:
+  - overdue → "The deadline has passed. Finish what is left or move the date."
+  - has unfinished subtasks → start with the first unfinished subtask, plus hours per day from stage 3;
+  - no subtasks → suggest splitting the deadline into subtasks.
+- **Mark "…" done** completes the recommended subtask (saved through `mutateSubtasks`), and the advice moves on to the next subtask or to the next deadline.
+- **Open deadline** opens the stage 3 detail screen.
+- Empty state "Nothing is burning" when there are no open deadlines.
+
+### Tests
+
+- `BurningDeadlineTests` (10 unit tests): nearest deadline wins, overdue before upcoming, finished deadlines are skipped, empty state, advice for overdue / urgent / far-away deadlines, first unfinished subtask, hours text formatting.
+- `FocusUITests` (2 UI tests): the Focus tab shows "Final Project" from the demo data with the right advice; **Open deadline** opens its details.

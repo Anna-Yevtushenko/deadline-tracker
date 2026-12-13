@@ -15,6 +15,7 @@
 		100000000000000000000025 /* DeadlineFilteringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000024 /* DeadlineFilteringTests.swift */; };
 		B9C320320000000000000002 /* DeadlineWorkloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9C320320000000000000001 /* DeadlineWorkloadTests.swift */; };
 		B9C330330000000000000002 /* DeadlineDetailViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9C330330000000000000001 /* DeadlineDetailViewModelTests.swift */; };
+		D4F0C0DE0000000000000002 /* BurningDeadlineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4F0C0DE0000000000000001 /* BurningDeadlineTests.swift */; };
 		100000000000000000000027 /* DeadlineTickerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000026 /* DeadlineTickerTests.swift */; };
 /* End PBXBuildFile section */
 
@@ -34,6 +35,7 @@
 		100000000000000000000024 /* DeadlineFilteringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeadlineFilteringTests.swift; sourceTree = "<group>"; };
 		B9C320320000000000000001 /* DeadlineWorkloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeadlineWorkloadTests.swift; sourceTree = "<group>"; };
 		B9C330330000000000000001 /* DeadlineDetailViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeadlineDetailViewModelTests.swift; sourceTree = "<group>"; };
+		D4F0C0DE0000000000000001 /* BurningDeadlineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BurningDeadlineTests.swift; sourceTree = "<group>"; };
 		100000000000000000000026 /* DeadlineTickerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeadlineTickerTests.swift; sourceTree = "<group>"; };
 		846CF4A930CDD533007F02BA /* DeadlineTracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeadlineTracker.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -87,6 +89,7 @@
 				100000000000000000000024 /* DeadlineFilteringTests.swift */,
 				B9C320320000000000000001 /* DeadlineWorkloadTests.swift */,
 				B9C330330000000000000001 /* DeadlineDetailViewModelTests.swift */,
+				D4F0C0DE0000000000000001 /* BurningDeadlineTests.swift */,
 				100000000000000000000026 /* DeadlineTickerTests.swift */,
 			);
 			path = DeadlineTrackerTests;
@@ -256,6 +259,7 @@
 				100000000000000000000025 /* DeadlineFilteringTests.swift in Sources */,
 				B9C320320000000000000002 /* DeadlineWorkloadTests.swift in Sources */,
 				B9C330330000000000000002 /* DeadlineDetailViewModelTests.swift in Sources */,
+				D4F0C0DE0000000000000002 /* BurningDeadlineTests.swift in Sources */,
 				100000000000000000000027 /* DeadlineTickerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

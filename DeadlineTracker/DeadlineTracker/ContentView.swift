@@ -38,7 +38,9 @@ struct ContentView: View {
                 isCreatingDeadline: $isCreatingDeadline,
                 selectedDeadline: $selectedDeadline
             )
-        case .focus, .calendar, .stats:
+        case .focus:
+            FocusView(viewModel: viewModel, selectedDeadline: $selectedDeadline)
+        case .calendar, .stats:
             PlaceholderScreen(tab: selectedTab)
         }
     }
