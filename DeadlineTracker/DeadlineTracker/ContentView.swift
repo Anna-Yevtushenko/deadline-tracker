@@ -19,7 +19,13 @@ struct ContentView: View {
         .preferredColorScheme(.dark)
         .tint(AppTheme.accent)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            BottomTabBar(selectedTab: $selectedTab)
+            // Recount every second, so the badge changes when a deadline enters the last 24 hours.
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                BottomTabBar(
+                    selectedTab: $selectedTab,
+                    focusBadgeCount: BurningDeadline.burningCount(in: viewModel.deadlines, now: context.date)
+                )
+            }
         }
         .sheet(isPresented: $isCreatingDeadline) {
             DeadlineEditor(viewModel: viewModel)
@@ -38,7 +44,9 @@ struct ContentView: View {
                 isCreatingDeadline: $isCreatingDeadline,
                 selectedDeadline: $selectedDeadline
             )
-        case .focus, .calendar, .stats:
+        case .focus:
+            FocusView(listViewModel: viewModel, selectedDeadline: $selectedDeadline)
+        case .calendar, .stats:
             PlaceholderScreen(tab: selectedTab)
         }
     }

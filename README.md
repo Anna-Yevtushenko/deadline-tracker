@@ -119,3 +119,45 @@ Final local run on 13 December 2026 (iPhone 17 Pro simulator, iOS 26.3.1):
 | Application line coverage | 96.59% (2,239/2,318) |
 
 The final run used a temporary local deployment target of iOS 26.2 to accommodate the installed simulator. The shared project configuration was restored to iOS 26.4 before committing, retaining both new unit-test registrations. Running on iOS 26.4 or later with a compatible toolchain remains a peer-review verification step. These coverage results describe the project at Stage 3, before subsequent team changes.
+
+## Stage 4 — What's burning (Focus tab)
+
+**Contributor:** Yelyzaveta Zahorulko
+
+### How to run
+
+Open `DeadlineTracker/DeadlineTracker.xcodeproj`, select an iPhone simulator, press `⌘R` and open the **Focus** tab. Tests: `⌘U` (`BurningDeadlineTests`, `FocusUITests`).
+
+### Architecture
+
+- `BurningDeadline` (Model): picks the most critical deadline. A deadline is *active* if it has no subtasks yet or at least one unfinished subtask. The most critical one is the active deadline with the earliest due date, so overdue deadlines come first. No active deadlines → empty state.
+- `FocusAdvice` (Model): the recommendation for that deadline — a headline by urgency and a "what to do now" message. It reuses `DeadlineUrgency` (stage 2) and `DeadlineWorkload.hoursPerDay` (stage 3).
+- `BurningDeadline.upNext` and `BurningDeadline.burningCount`: the next active deadlines after the burning one, and the number of active deadlines that are overdue or due within 24 hours.
+- `FocusViewModel` (ViewModel): everything the Focus screen needs — the burning deadline, up next, the advice and the "mark done" action. `DeadlineListViewModel` stays the single source of truth: `FocusViewModel` keeps a read-only copy of its deadlines through a Combine subscription and writes back only through `mutateSubtasks`.
+- `FocusView` (View): SwiftUI screen on the Focus tab. It only displays `FocusViewModel` and calls its methods; it owns the view model with `@StateObject`.
+- `BottomTabBar` (shared, `AppNavigation`): got an optional `focusBadgeCount`; `ContentView` recalculates it every second.
+
+### Implemented
+
+- The Focus tab shows only the most critical deadline as a live card (`TimelineView` redraws it every second; the list's own timer is not touched).
+- Recommendation:
+  - overdue → "The deadline has passed. Finish what is left or move the date."
+  - has unfinished subtasks → start with the first unfinished subtask, plus hours per day from stage 3;
+  - no subtasks → suggest splitting the deadline into subtasks.
+- **Mark "…" done** completes the recommended subtask (saved through `mutateSubtasks`), and the advice moves on to the next subtask or to the next deadline.
+- **Open deadline** opens the stage 3 detail screen.
+- **Up next**: up to 3 next active deadlines under the main card, with a live countdown in the urgency color; tapping a row opens it.
+- **Badge** on the Focus tab with the number of burning deadlines (overdue or due within 24 hours), visible from every tab. VoiceOver reads it as "Focus, 2 burning".
+- Empty state "Nothing is burning" when there are no open deadlines.
+
+### Memory management and concurrency
+
+- `FocusViewModel` subscribes to `listViewModel.$deadlines` with `sink { [weak self] … }` and stores it in `Set<AnyCancellable>`. The weak capture prevents a retain cycle (list → subscription → focus view model), so the view model is freed when the Focus screen goes away; a unit test checks this.
+- Everything is on the main actor (`@MainActor` view models, as in the rest of the project), so UI state is only changed on the main thread.
+- The live countdown uses `TimelineView(.periodic(by: 1))` instead of a second timer, and the list's own Combine timer is not touched.
+
+### Tests
+
+- `FocusViewModelTests` (7 unit tests): burning deadline and up next from the shared list, empty list, following list changes through Combine (create / delete), "mark done" moves the advice and is persisted, the last subtask moves focus to the next deadline, no-op without subtasks, and deallocation while the list stays alive.
+- `BurningDeadlineTests` (14 unit tests): nearest deadline wins, overdue before upcoming, finished deadlines are skipped, empty state, up-next order and limit, badge count (24-hour boundary, changes over time), advice for overdue / urgent / far-away deadlines, first unfinished subtask, hours text formatting.
+- `FocusUITests` (5 UI tests): the most critical demo deadline with its advice; up-next order and opening a row; the badge value; **Open deadline** opens details; deleting all deadlines from Focus ends in the "Nothing is burning" empty state and removes the badge.
